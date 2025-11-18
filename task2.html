@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basic Calculator</title>
+<style>
+    /* General reset */
+    * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #f0f0f0;
+    }
+
+    .calculator {
+        background: #222;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        width: 320px;
+    }
+
+    .display {
+        background: #000;
+        color: #0f0;
+        font-size: 2rem;
+        text-align: right;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        overflow-x: auto;
+    }
+
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+
+    button {
+        padding: 20px;
+        font-size: 1.2rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #333;
+        color: #fff;
+        transition: all 0.2s;
+    }
+
+    button:hover {
+        background: #555;
+    }
+
+    button.operator {
+        background: #ff9500;
+        color: #fff;
+    }
+
+    button.operator:hover {
+        background: #ffa733;
+    }
+
+    button.clear {
+        background: #ff3b30;
+    }
+
+    button.clear:hover {
+        background: #ff5c50;
+    }
+
+    button.equal {
+        background: #34c759;
+        grid-row: span 3;
+    }
+
+    button.equal:hover {
+        background: #5cd982;
+    }
+</style>
+</head>
+<body>
+<div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+        <button class="clear" id="clear">C</button>
+        <button class="operator" data-operator="/">÷</button>
+        <button class="operator" data-operator="*">×</button>
+        <button class="operator" data-operator="-">−</button>
+
+        <button data-number="7">7</button>
+        <button data-number="8">8</button>
+        <button data-number="9">9</button>
+        <button class="operator" data-operator="+">+</button>
+
+        <button data-number="4">4</button>
+        <button data-number="5">5</button>
+        <button data-number="6">6</button>
+        <button class="equal" id="equals">=</button>
+
+        <button data-number="1">1</button>
+        <button data-number="2">2</button>
+        <button data-number="3">3</button>
+        
+        <button data-number="0" style="grid-column: span 2;">0</button>
+        <button data-number=".">.</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('button');
+
+    let currentInput = '';
+    let operator = null;
+    let firstNumber = null;
+    let resetDisplay = false;
+
+    function updateDisplay() {
+        display.textContent = currentInput || '0';
+    }
+
+    function clearAll() {
+        currentInput = '';
+        operator = null;
+        firstNumber = null;
+        resetDisplay = false;
+        updateDisplay();
+    }
+
+    function appendNumber(number) {
+        if (resetDisplay) {
+            currentInput = '';
+            resetDisplay = false;
+        }
+        if (number === '.' && currentInput.includes('.')) return;
+        currentInput += number;
+        updateDisplay();
+    }
+
+    function chooseOperator(op) {
+        if (currentInput === '') return;
+        if (firstNumber !== null) calculate();
+        operator = op;
+        firstNumber = parseFloat(currentInput);
+        resetDisplay = true;
+    }
+
+    function calculate() {
+        if (operator === null || currentInput === '') return;
+        const secondNumber = parseFloat(currentInput);
+        switch(operator) {
+            case '+': currentInput = (firstNumber + secondNumber).toString(); break;
+            case '-': currentInput = (firstNumber - secondNumber).toString(); break;
+            case '*': currentInput = (firstNumber * secondNumber).toString(); break;
+            case '/': 
+                if (secondNumber === 0) {
+                    alert("Cannot divide by zero");
+                    clearAll();
+                    return;
+                }
+                currentInput = (firstNumber / secondNumber).toString(); 
+                break;
+        }
+        operator = null;
+        firstNumber = null;
+        updateDisplay();
+        resetDisplay = true;
+    }
+
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            if (button.hasAttribute('data-number')) {
+                appendNumber(button.dataset.number);
+            } else if (button.hasAttribute('data-operator')) {
+                chooseOperator(button.dataset.operator);
+            } else if (button.id === 'clear') {
+                clearAll();
+            } else if (button.id === 'equals') {
+                calculate();
+            }
+        });
+    });
+
+    // Keyboard support
+    window.addEventListener('keydown', (e) => {
+        if ((e.key >= '0' && e.key <= '9') || e.key === '.') appendNumber(e.key);
+        if (['+', '-', '*', '/'].includes(e.key)) chooseOperator(e.key);
+        if (e.key === 'Enter') calculate();
+        if (e.key === 'Escape') clearAll();
+    });
+</script>
+</body>
+</html>

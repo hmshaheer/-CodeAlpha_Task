@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>65 Image Gallery | Lightbox + Filters + Search</title>
+
+<style>
+:root{
+ --gap:12px;
+ --bg-dark:#0f1724;
+ --bg-light:#f8f9fa;
+ --card-dark:#0b1220;
+ --card-light:#fff;
+ --accent:#ef4444;
+ --radius:10px;
+}
+body{
+ font-family:Inter, sans-serif;
+ background:var(--bg-dark);
+ color:#fff;
+ padding:28px;
+ transition:.3s;
+}
+body.light{
+ background:var(--bg-light);
+ color:#111;
+}
+.gallery{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:var(--gap);
+ margin-top:20px;
+}
+.card{
+ position:relative;
+ cursor:pointer;
+ overflow:hidden;
+ border-radius:var(--radius);
+ transition:.3s;
+}
+.card img{
+ width:100%;
+ height:220px;
+ object-fit:cover;
+ display:block;
+ transition:.3s;
+}
+.card:hover img{
+ transform:scale(1.08);
+}
+.meta{
+ position:absolute;
+ bottom:10px;
+ left:10px;
+ padding:6px 10px;
+ font-size:12px;
+ background:rgba(0,0,0,.5);
+ color:#fff;
+ border-radius:20px;
+}
+.hidden{display:none!important;}
+
+.btn{
+ padding:8px 14px;
+ border-radius:30px;
+ border:1px solid #ffffff22;
+ background:transparent;
+ color:inherit;
+ cursor:pointer;
+}
+.btn.active{
+ background:#ffffff22;
+}
+.select{
+ padding:8px;
+ border-radius:8px;
+ background:transparent;
+ border:1px solid #ffffff22;
+ color:inherit;
+}
+.lightbox{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.7);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ z-index:999;
+}
+.lightbox.open{display:flex;}
+.lb-box{
+ max-width:90vw;
+ max-height:90vh;
+}
+.lb-box img{
+ max-width:100%;
+ max-height:90vh;
+}
+.controls{
+ display:flex;
+ gap:8px;
+ margin-top:6px;
+ flex-wrap:wrap;
+}
+</style>
+</head>
+
+<body>
+
+<h2>65 Image Responsive Gallery</h2>
+
+<div class="controls">
+ <button class="btn active" data-cat="all">All</button>
+ <button class="btn" data-cat="nature">Nature</button>
+ <button class="btn" data-cat="city">City</button>
+ <button class="btn" data-cat="people">People</button>
+ <button class="btn" data-cat="animals">Animals</button>
+
+ <input id="searchInput" class="select" placeholder="Search title...">
+ <select id="effect" class="select">
+   <option value="none">Effect: None</option>
+   <option value="grayscale">Grayscale</option>
+   <option value="sepia">Sepia</option>
+   <option value="blur">Blur</option>
+ </select>
+
+ <button id="themeToggle" class="btn">Toggle Theme</button>
+</div>
+
+<!------------------- 65 DISPLAYING IMAGES -------------------->
+
+<section class="gallery" id="gallery">
+<script>
+const images = [
+  // CATEGORY = nature
+  ["nature","Green Forest","https://images.unsplash.com/photo-1501785888041-af3ef285b470"],
+  ["nature","Fog Mountains","https://images.unsplash.com/photo-1519681393784-d120267933ba"],
+  ["nature","Blue Lake","https://images.unsplash.com/photo-1507525428034-b723cf961d3e"],
+  ["nature","River Valley","https://images.unsplash.com/photo-1470770841072-f978cf4d019e"],
+  ["nature","Sunset Hills","https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"],
+
+  ["city","Neon Night","https://images.unsplash.com/photo-1467269204594-9661b134dd2b"],
+  ["city","City Roads","https://images.unsplash.com/photo-1508057198894-247b23fe5ade"],
+  ["city","Old Streets","https://images.unsplash.com/photo-1533750349088-cd871a92f312"],
+  ["city","Dark Avenue","https://images.unsplash.com/photo-1494783367193-149034c05e8f"],
+  ["city","City Sunrise","https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b"],
+
+  ["people","Smile Girl","https://images.unsplash.com/photo-1524504388940-b1c1722653e1"],
+  ["people","Laugh Friends","https://images.unsplash.com/photo-1544005313-94ddf0286df2"],
+  ["people","Walking Man","https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e"],
+  ["people","Happy Couple","https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e"],
+  ["people","Beard Guy","https://images.unsplash.com/photo-1492562080023-ab3db95bfbce"],
+
+  ["animals","Dog","https://images.unsplash.com/photo-1517849845537-4d257902454a"],
+  ["animals","Lion","https://images.unsplash.com/photo-1511203466129-824e631920d4"],
+  ["animals","Bird","https://images.unsplash.com/photo-1501706362039-c06b2d715385"],
+  ["animals","Cat","https://images.unsplash.com/photo-1518791841217-8f162f1e1131"],
+  ["animals","Horse","https://images.unsplash.com/photo-1516939884455-1445c8652f83"],
+
+  ["nature","Snow","https://images.unsplash.com/photo-1452857297128-d9c29adba80b"],
+  ["city","Bridge","https://images.unsplash.com/photo-1446776811953-b23d57bd21aa"],
+  ["people","Profile","https://images.unsplash.com/photo-1535223289827-42f1e9919769"],
+  ["animals","Monkey","https://images.unsplash.com/photo-1500631195312-e3a9d461cc2b"],
+  ["nature","Trees","https://images.unsplash.com/photo-1501785888041-af3ef285b470"],
+
+  // NEW IMAGES (21-65) 
+  ["nature","Desert","https://images.unsplash.com/photo-1501594907351-1c819b091929"],
+  ["nature","Mountain Peak","https://images.unsplash.com/photo-1493919179220-8371d4e95cbe"],
+  ["nature","Misty Forest","https://images.unsplash.com/photo-1506744038136-46273834b3fb"],
+  ["nature","Autumn Leaves","https://images.unsplash.com/photo-1449271687598-f618da07f6a0"],
+  ["nature","Frozen River","https://images.unsplash.com/photo-1497020849151-d6a72a7b509b"],
+
+  ["city","Modern Building","https://images.unsplash.com/photo-1530543070789-9f66f4797aeb"],
+  ["city","Old Architecture","https://images.unsplash.com/photo-1521473703027-e7ee8be8f918"],
+  ["city","Street Lights","https://images.unsplash.com/photo-1519664810059-b2159b4a602f"],
+  ["city","Night Traffic","https://images.unsplash.com/photo-1525277218433-c95c32fc8f55"],
+  ["city","Downtown","https://images.unsplash.com/photo-1505261796947-dc9b7c4fd8f7"],
+
+  ["people","Family","https://images.unsplash.com/photo-1523235175881-bf7f58e7586d"],
+  ["people","Happy Kids","https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb"],
+  ["people","Traveler","https://images.unsplash.com/photo-1494790108377-be9c29b29330"],
+  ["people","Siblings","https://images.unsplash.com/photo-1506169941265-e19b8ac3d8ea"],
+  ["people","Young Family","https://images.unsplash.com/photo-1517471076802-7bff994cdc2d"],
+
+  ["animals","Polar Bear","https://images.unsplash.com/photo-1502764259199-c3d5ef528de2"],
+  ["animals","Elephant","https://images.unsplash.com/photo-1504557502675-75fa121a45d5"],
+  ["animals","Lioness","https://images.unsplash.com/photo-1501633527814-9b82c7b8bcf5"],
+  ["animals","Giraffe","https://images.unsplash.com/photo-1516895651777-cd5b8ad8a89d"],
+  ["animals","Panda","https://images.unsplash.com/photo-1505870781173-b9ef464ec073"],
+
+  ["nature","Foggy Beach","https://images.unsplash.com/photo-1505781822889-b53767e13c7a"],
+  ["city","Big City","https://images.unsplash.com/photo-1494526585011-19f5ff4f6a5a"],
+  ["people","Skater","https://images.unsplash.com/photo-1506954744899-c9b75bb02b7b"],
+  ["animals","Owl","https://images.unsplash.com/photo-1502110390881-cf8dbe0a12a1"],
+  ["animals","Penguin","https://images.unsplash.com/photo-1515149899113-64f92733d9a9"],
+
+  ["nature","Green Valley","https://images.unsplash.com/photo-1470770841072-5d98b1c4a31b"],
+  ["nature","Blue Waterfall","https://images.unsplash.com/photo-1500336624523-d727130c3328"],
+  ["nature","Rock Canyon","https://images.unsplash.com/photo-1508264165352-258a6a1e50b4"],
+  ["nature","Golden Desert","https://images.unsplash.com/photo-1501785888041-f71817003a2e"],
+  ["nature","Flower Field","https://images.unsplash.com/photo-1497032628192-86f99bcd76bc"],
+
+  ["city","Skyscraper View","https://images.unsplash.com/photo-1508051123996-69f8caf4891e"],
+  ["city","Vintage Taxi","https://images.unsplash.com/photo-1500040851880-62c8606ad323"],
+  ["city","Rain Street","https://images.unsplash.com/photo-1494526585095-c41746248156"],
+  ["city","Highway Night","https://images.unsplash.com/photo-1482192596544-9eb780fc7f66"],
+  ["city","Modern Bridge","https://images.unsplash.com/photo-1526129318478-62edc5d8b65f"],
+
+  ["people","Dancer","https://images.unsplash.com/photo-1529626455594-4f9cb3b2d58e"],
+  ["people","Portrait Girl","https://images.unsplash.com/photo-1544005313-1ec6d165b96a"],
+  ["people","Gym Athlete","https://images.unsplash.com/photo-1526401294451-9e4c1cd63a0e"],
+  ["people","Outdoor Runner","https://images.unsplash.com/photo-1529626455550-52ecbb0a6df4"],
+  ["people","Crowd Festival","https://images.unsplash.com/photo-1487180144351-b8472da7d491"],
+
+  ["animals","Wolf","https://images.unsplash.com/photo-1508675801627-066ac4346a80"],
+  ["animals","Tiger","https://images.unsplash.com/photo-1518791841218-498602615e61"],
+  ["animals","Parrot","https://images.unsplash.com/photo-1501706362035-99bbdf33b1b0"],
+  ["animals","Frog","https://images.unsplash.com/photo-1501700493788-fa1a4fcbe17f"],
+  ["animals","Dolphin","https://images.unsplash.com/photo-1503919545889-aef636e10ad4"],
+];
+
+let gallery = document.querySelector('#gallery');
+let themeToggle = document.querySelector("#themeToggle");
+
+function createCard(img, title, cat) {
+ let card = document.createElement('div');
+ card.classList.add('card', cat);
+ let image = `<img src="${img}" alt="${title}">`;
+ let meta = `<div class="meta">${title}</div>`;
+ card.innerHTML = image + meta;
+ return card;
+}
+
+function filterGallery(cat) {
+ gallery.innerHTML = '';
+ images.forEach(image => {
+   let [category, title, img] = image;
+   if (cat === "all" || category === cat) {
+     gallery.appendChild(createCard(img, title, category));
+   }
+ });
+}
+
+document.querySelectorAll('.btn').forEach(button => {
+ button.addEventListener('click', () => {
+   document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+   button.classList.add('active');
+   let category = button.dataset.cat;
+   filterGallery(category);
+ });
+});
+
+document.getElementById('searchInput').addEventListener('input', function() {
+ let searchTerm = this.value.toLowerCase();
+ gallery.innerHTML = '';
+ images.forEach(image => {
+   let [category, title, img] = image;
+   if (title.toLowerCase().includes(searchTerm)) {
+     gallery.appendChild(createCard(img, title, category));
+   }
+ });
+});
+
+themeToggle.addEventListener('click', () => {
+ document.body.classList.toggle('light');
+});
+
+filterGallery("all");
+
+</script>
+</section>
+
+</body>
+</html>
